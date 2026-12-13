@@ -37,7 +37,7 @@ step "4. Building the Spring Boot JAR and the webapp image"
 ./mvnw -q -B package -DskipTests
 ok "built $(ls target/*.jar)"
 minikube image build -t helloworld:1 .
-ok "image helloworld:1 is in Minikube"
+minikube image ls | grep -q 'helloworld:1' && ok "image helloworld:1 is in Minikube" || fail "image build failed"
 
 step "5. Applying the manifests"
 kubectl apply -f "$K8S/mysql-configmap.yaml"
