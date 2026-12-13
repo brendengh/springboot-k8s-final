@@ -43,14 +43,12 @@ step "5. Applying the manifests"
 kubectl apply -f "$K8S/mysql-configmap.yaml"
 kubectl apply -f "$K8S/pv.yaml" -f "$K8S/pvc.yaml"
 kubectl apply -f "$K8S/service.yaml"
-kubectl apply -f "$K8S/mysql-deployment.yaml"
-kubectl apply -f "$K8S/nexus-deployment.yaml"
-kubectl apply -f "$K8S/jenkins-deployment.yaml"
-kubectl apply -f "$K8S/webapp-deployment.yaml"
 
-step "6. Waiting for the deployments to be ready (Nexus and Jenkins take a few minutes)"
-for d in "${DEPLOYMENTS[@]}"; do
-  kubectl rollout status "deployment/$d" --timeout=600s
+# Start one Java server at a time so they don't fight over the node's memory.
+step "6. Starting the deployments one at a time (Nexus and Jenkins take a few minutes)"
+for d in mysql webapp nexus jenkins; do
+  kubectl apply -f "$K8S/$d-deployment.yaml"
+  kubectl rollout status "deployment/$d" --timeout=900s
 done
 
 step "7. Checking ConfigMaps, Deployments, Services and storage"

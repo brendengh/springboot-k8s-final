@@ -94,7 +94,7 @@ spec:
             - containerPort: 50000
           env:
             - name: JAVA_OPTS
-              value: "-Xmx768m -Djenkins.install.runSetupWizard=false"
+              value: "-Xmx384m -Djenkins.install.runSetupWizard=false"
             - name: CASC_JENKINS_CONFIG
               value: /casc/jenkins.yaml
             - name: JENKINS_ADMIN_PASSWORD
@@ -104,8 +104,8 @@ spec:
             - name: GIT_REPO_URL
               value: https://github.com/brendengh/springboot-k8s-final.git
           resources:
-            requests: { memory: 768Mi, cpu: 500m }
-            limits: { memory: 1536Mi }
+            requests: { memory: 512Mi, cpu: 500m }
+            limits: { memory: 1280Mi }
           readinessProbe:
             httpGet:
               path: /login

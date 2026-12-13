@@ -27,7 +27,7 @@ spec:
                 name: mysql-config
           resources:
             requests: { memory: 384Mi, cpu: 250m }
-            limits: { memory: 768Mi }
+            limits: { memory: 512Mi }
           readinessProbe:
             exec:
               command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -u root -p\"$MYSQL_ROOT_PASSWORD\" --silent"]

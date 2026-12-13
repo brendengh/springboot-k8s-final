@@ -10,6 +10,8 @@ pipeline {
 
     environment {
         NEXUS_URL = 'http://nexus:8081'
+        // Keep Maven and the test JVM small; the Minikube node only has ~4 GB.
+        MAVEN_OPTS = '-Xmx256m'
     }
 
     stages {
@@ -22,7 +24,7 @@ pipeline {
 
         stage('Test') {
             steps {
-                sh 'chmod +x mvnw && ./mvnw -B test'
+                sh 'chmod +x mvnw && ./mvnw -B test -DargLine=-Xmx256m'
             }
         }
 
