@@ -27,7 +27,7 @@ data:
               password: ${JENKINS_ADMIN_PASSWORD}
       authorizationStrategy:
         loggedInUsersCanDoAnything:
-          allowAnonymousRead: false
+          allowAnonymousRead: true    # lab: lets anyone view builds; only admin can run or change them
     credentials:
       system:
         domainCredentials:
