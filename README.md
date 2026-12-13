@@ -13,7 +13,8 @@ webapp pod ──► mysql Service ──► MySQL pod ──► mysql-pvc ─�
 
 - Docker (Docker Desktop), Minikube, kubectl
 - Java 17 or newer (the Maven wrapper `./mvnw` downloads Maven itself)
-- About 4 GB of memory for the Minikube node
+- Docker Desktop with at least 6 GB of memory (Settings → Resources), so Minikube can
+  get about 5 GB. With 3–4 GB, Nexus and a Jenkins build together overload the node.
 
 ## Quick start
 
@@ -91,8 +92,16 @@ kubectl describe configmap mysql-config
 ```
 
 ### Task 5: Jenkinsfile
+Nexus Community Edition blocks all uploads until its End User License Agreement is
+accepted. After each fresh Nexus start, sign in to Nexus (`admin` / `admin123`) and accept
+it when prompted, or read and accept it through the API:
+```bash
+curl -u admin:admin123 http://localhost:8081/service/rest/v1/system/eula
+```
+
 The job `springboot-k8s-final` is created automatically. Open Jenkins, log in and click
-**Build Now**. Then check the JAR in Nexus:
+**Build Now**. The stages are Checkout → Test → Build JAR → Archive JAR → Publish to
+Nexus → Verify in Nexus. Then check the JAR in Nexus:
 ```bash
 kubectl exec deploy/jenkins -- curl -s -u admin:admin123 \
   "http://nexus:8081/service/rest/v1/search/assets?repository=maven-snapshots&maven.extension=jar"

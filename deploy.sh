@@ -22,7 +22,7 @@ step "2. Starting the Minikube cluster"
 if minikube status >/dev/null 2>&1; then
   ok "Minikube is already running"
 else
-  minikube start --memory=4000 --cpus=4
+  minikube start --memory=5000 --cpus=4
 fi
 kubectl config use-context minikube >/dev/null
 kubectl get nodes
