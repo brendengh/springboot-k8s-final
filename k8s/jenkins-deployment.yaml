@@ -1,0 +1,127 @@
+# Task 1: Jenkins LTS, configured automatically so no setup wizard is needed:
+#  - an init container downloads the pipeline plugins,
+#  - Jenkins Configuration as Code (the ConfigMap below) creates the admin user,
+#    the "nexus-credentials" login used by the Jenkinsfile, and the pipeline job.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jenkins-casc
+data:
+  plugins.txt: |
+    workflow-aggregator
+    pipeline-stage-view
+    git
+    credentials-binding
+    configuration-as-code
+    job-dsl
+    timestamper
+  jenkins.yaml: |
+    jenkins:
+      systemMessage: "Final project CI server (Spring Boot -> JAR -> Nexus)"
+      numExecutors: 2
+      securityRealm:
+        local:
+          allowsSignup: false
+          users:
+            - id: admin
+              password: ${JENKINS_ADMIN_PASSWORD}
+      authorizationStrategy:
+        loggedInUsersCanDoAnything:
+          allowAnonymousRead: false
+    credentials:
+      system:
+        domainCredentials:
+          - credentials:
+              - usernamePassword:
+                  scope: GLOBAL
+                  id: nexus-credentials
+                  description: Nexus deploy login
+                  username: admin
+                  password: ${NEXUS_PASSWORD}
+    security:
+      globalJobDslSecurityConfiguration:
+        useScriptSecurity: false
+    unclassified:
+      location:
+        url: http://localhost:8083/
+    jobs:
+      - script: |
+          pipelineJob('springboot-k8s-final') {
+            description('Checks out the Spring Boot app, builds the JAR and publishes it to Nexus')
+            definition {
+              cpsScm {
+                scm {
+                  git {
+                    remote { url('${GIT_REPO_URL}') }
+                    branch('*/main')
+                  }
+                }
+                scriptPath('Jenkinsfile')
+              }
+            }
+          }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jenkins
+  labels:
+    app: jenkins
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jenkins
+  template:
+    metadata:
+      labels:
+        app: jenkins
+    spec:
+      securityContext:
+        fsGroup: 1000       # the jenkins user's group
+      initContainers:
+        - name: install-plugins
+          image: jenkins/jenkins:lts-jdk17
+          command: ["sh", "-c", "jenkins-plugin-cli --plugin-file /casc/plugins.txt --plugin-download-directory /plugins"]
+          volumeMounts:
+            - { name: casc, mountPath: /casc }
+            - { name: plugins, mountPath: /plugins }
+      containers:
+        - name: jenkins
+          image: jenkins/jenkins:lts-jdk17
+          ports:
+            - containerPort: 8080
+            - containerPort: 50000
+          env:
+            - name: JAVA_OPTS
+              value: "-Xmx768m -Djenkins.install.runSetupWizard=false"
+            - name: CASC_JENKINS_CONFIG
+              value: /casc/jenkins.yaml
+            - name: JENKINS_ADMIN_PASSWORD
+              value: JenkinsLab2026!
+            - name: NEXUS_PASSWORD
+              value: admin123
+            - name: GIT_REPO_URL
+              value: https://github.com/brendengh/springboot-k8s-final.git
+          resources:
+            requests: { memory: 768Mi, cpu: 500m }
+            limits: { memory: 1536Mi }
+          readinessProbe:
+            httpGet:
+              path: /login
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 30
+          volumeMounts:
+            - { name: casc, mountPath: /casc }
+            - { name: plugins, mountPath: /usr/share/jenkins/ref/plugins }
+            - { name: jenkins-home, mountPath: /var/jenkins_home }
+      volumes:
+        - name: casc
+          configMap:
+            name: jenkins-casc
+        - name: plugins
+          emptyDir: {}
+        - name: jenkins-home
+          emptyDir: {}

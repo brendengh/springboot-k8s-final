@@ -1,0 +1,49 @@
+# Task 2: Sonatype Nexus Repository. Port 8081 is the UI and the Maven repositories
+# that the Jenkins pipeline publishes the JAR to.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus
+  labels:
+    app: nexus
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nexus
+  template:
+    metadata:
+      labels:
+        app: nexus
+    spec:
+      securityContext:
+        fsGroup: 200        # the nexus user's group, so it can write /nexus-data
+      containers:
+        - name: nexus
+          image: sonatype/nexus3:3.99.2
+          ports:
+            - containerPort: 8081
+          env:
+            # Keep the JVM small enough for a 4 GB Minikube node.
+            - name: INSTALL4J_ADD_VM_PARAMS
+              value: "-Xms512m -Xmx1024m -XX:MaxDirectMemorySize=512m -Djava.util.prefs.userRoot=/nexus-data/javaprefs"
+            # Lab only: start with the documented default login admin / admin123
+            # instead of a random password, so Jenkins can be configured automatically.
+            - name: NEXUS_SECURITY_RANDOMPASSWORD
+              value: "false"
+          resources:
+            requests: { memory: 1Gi, cpu: 500m }
+            limits: { memory: 2Gi }
+          readinessProbe:
+            httpGet:
+              path: /service/rest/v1/status
+              port: 8081
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            failureThreshold: 60
+          volumeMounts:
+            - name: nexus-data
+              mountPath: /nexus-data
+      volumes:
+        - name: nexus-data
+          emptyDir: {}

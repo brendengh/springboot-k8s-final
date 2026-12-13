@@ -1,0 +1,19 @@
+# Task 7: PersistentVolume backed by a directory on the Minikube node.
+# storageClassName "manual" stops Minikube's default provisioner from creating
+# its own volume, so mysql-pvc binds to this one.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mysql-pv
+  labels:
+    type: local
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /data/mysql-pv
+    type: DirectoryOrCreate

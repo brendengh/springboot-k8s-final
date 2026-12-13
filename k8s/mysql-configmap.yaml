@@ -1,0 +1,12 @@
+# Task 4: MySQL settings, including the username and password.
+# Both the mysql container and the webapp read these as environment variables.
+# (In production the passwords belong in a Secret; the assignment asks for a ConfigMap.)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-config
+data:
+  MYSQL_DATABASE: helloworld_db
+  MYSQL_USER: springapp
+  MYSQL_PASSWORD: SpringApp2026!
+  MYSQL_ROOT_PASSWORD: RootLab2026!
