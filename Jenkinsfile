@@ -65,10 +65,15 @@ pipeline {
                 withCredentials([usernamePassword(credentialsId: 'nexus-credentials',
                                                   usernameVariable: 'NEXUS_USER',
                                                   passwordVariable: 'NEXUS_PASSWORD')]) {
+                    // Nexus indexes new uploads after a few seconds, so retry the search.
                     sh '''
-                        curl -fsS -u "$NEXUS_USER:$NEXUS_PASSWORD" \
-                          "$NEXUS_URL/service/rest/v1/search/assets?repository=maven-snapshots&maven.artifactId=helloworld&maven.extension=jar" \
-                          | grep '"downloadUrl"'
+                        for i in $(seq 1 15); do
+                          curl -fsS -u "$NEXUS_USER:$NEXUS_PASSWORD" \
+                            "$NEXUS_URL/service/rest/v1/search/assets?repository=maven-snapshots&maven.artifactId=helloworld&maven.extension=jar" \
+                            | grep -E '"(downloadUrl|fileSize|lastModified)"' && exit 0
+                          sleep 2
+                        done
+                        echo "JAR not found in Nexus"; exit 1
                     '''
                 }
             }
