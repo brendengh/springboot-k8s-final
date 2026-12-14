@@ -23,7 +23,6 @@ public class HelloController {
 		return "Hello World from Spring Boot!";
 	}
 
-	/** Proves the app is connected to a database: shows which one and its version. */
 	@GetMapping("/db")
 	public Map<String, Object> db() {
 		Map<String, Object> info = new LinkedHashMap<>();

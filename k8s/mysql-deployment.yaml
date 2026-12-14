@@ -1,4 +1,3 @@
-# Task 3: MySQL 8.4 database. Credentials come from mysql-config; data lives on mysql-pvc.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -8,7 +7,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate          # never run two MySQL pods on the same data directory
+    type: Recreate
   selector:
     matchLabels:
       app: mysql

@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Task 10: start Minikube and deploy everything, then check that every
-# ConfigMap, Deployment and Service exists and is healthy.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -44,7 +42,6 @@ kubectl apply -f "$K8S/mysql-configmap.yaml"
 kubectl apply -f "$K8S/pv.yaml" -f "$K8S/pvc.yaml"
 kubectl apply -f "$K8S/service.yaml"
 
-# Start one Java server at a time so they don't fight over the node's memory.
 step "6. Starting the deployments one at a time (Nexus and Jenkins take a few minutes)"
 for d in mysql webapp nexus jenkins; do
   kubectl apply -f "$K8S/$d-deployment.yaml"

@@ -70,9 +70,6 @@
 		</plugins>
 	</build>
 
-	<!-- mvn deploy publishes the JAR to the Nexus server running in Minikube.
-	     "nexus" is the Kubernetes Service name, so this resolves from the Jenkins pod.
-	     The <id>s must match the <server> entries in the settings.xml the Jenkinsfile writes. -->
 	<distributionManagement>
 		<repository>
 			<id>nexus-releases</id>

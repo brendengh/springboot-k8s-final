@@ -1,7 +1,3 @@
-# Task 1: Jenkins LTS, configured automatically so no setup wizard is needed:
-#  - an init container downloads the pipeline plugins,
-#  - Jenkins Configuration as Code (the ConfigMap below) creates the admin user,
-#    the "nexus-credentials" login used by the Jenkinsfile, and the pipeline job.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -27,7 +23,7 @@ data:
               password: ${JENKINS_ADMIN_PASSWORD}
       authorizationStrategy:
         loggedInUsersCanDoAnything:
-          allowAnonymousRead: true    # lab: lets anyone view builds; only admin can run or change them
+          allowAnonymousRead: true
     credentials:
       system:
         domainCredentials:
@@ -78,7 +74,7 @@ spec:
         app: jenkins
     spec:
       securityContext:
-        fsGroup: 1000       # the jenkins user's group
+        fsGroup: 1000
       initContainers:
         - name: install-plugins
           image: jenkins/jenkins:lts-jdk17

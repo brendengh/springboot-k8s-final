@@ -1,5 +1,3 @@
-# Task 9: Services. Each gives its pods a stable DNS name inside the cluster
-# (mysql, nexus, jenkins, webapp); NodePorts allow access from outside Minikube.
 apiVersion: v1
 kind: Service
 metadata:
@@ -19,7 +17,7 @@ kind: Service
 metadata:
   name: mysql
 spec:
-  type: ClusterIP           # only reachable inside the cluster
+  type: ClusterIP
   selector:
     app: mysql
   ports:

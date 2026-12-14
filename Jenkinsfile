@@ -1,5 +1,3 @@
-// Task 5: check out the code, build the JAR and publish it to the Nexus server
-// running in Minikube. "nexus" is the Kubernetes Service name from k8s/service.yaml.
 pipeline {
     agent any
 
@@ -10,7 +8,6 @@ pipeline {
 
     environment {
         NEXUS_URL = 'http://nexus:8081'
-        // Keep Maven and the test JVM small; the Minikube node only has ~4 GB.
         MAVEN_OPTS = '-Xmx256m'
     }
 
@@ -43,9 +40,6 @@ pipeline {
 
         stage('Publish to Nexus') {
             steps {
-                // nexus-credentials is created by Jenkins Configuration as Code
-                // (k8s/jenkins-deployment.yaml). Maven reads the login from env vars,
-                // so the password is never written into the settings file.
                 withCredentials([usernamePassword(credentialsId: 'nexus-credentials',
                                                   usernameVariable: 'NEXUS_USER',
                                                   passwordVariable: 'NEXUS_PASSWORD')]) {
@@ -65,7 +59,6 @@ pipeline {
                 withCredentials([usernamePassword(credentialsId: 'nexus-credentials',
                                                   usernameVariable: 'NEXUS_USER',
                                                   passwordVariable: 'NEXUS_PASSWORD')]) {
-                    // Nexus indexes new uploads after a few seconds, so retry the search.
                     sh '''
                         for i in $(seq 1 15); do
                           curl -fsS -u "$NEXUS_USER:$NEXUS_PASSWORD" \

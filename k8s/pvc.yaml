@@ -1,4 +1,3 @@
-# Task 8: PersistentVolumeClaim that MySQL mounts at /var/lib/mysql.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
